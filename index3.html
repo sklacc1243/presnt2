@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Is Your Fish Carbon FootPrinted?</title>
+  <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 20px;
+      background: linear-gradient(to bottom, #e0f7fa, #ffffff);
+      color: #333;
+    }
+    h1 {
+      color: #0077aa;
+      margin-bottom: 0;
+    }
+    h2 {
+      margin-top: 5px;
+      color: #555;
+      font-weight: normal;
+      font-size: 1em;
+    }
+    #intro-image {
+      width: 180px;
+      margin: 20px auto 10px;
+    }
+    #reader {
+      width: 300px;
+      margin: 20px auto;
+      border: 2px dashed #0077aa;
+      border-radius: 12px;
+      padding: 10px;
+      background: #fff;
+    }
+    #result {
+      margin-top: 20px;
+      font-size: 1.2em;
+      text-align: center;
+      min-height: 50px;
+    }
+    .process-step {
+      background: #e0f7fa;
+      margin: 5px 0;
+      padding: 10px;
+      border-radius: 8px;
+      width: 90%;
+      max-width: 400px;
+      text-align: center;
+      transition: all 0.3s ease;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+    }
+    .verdict {
+      font-weight: bold;
+      font-size: 1.4em;
+      margin-top: 20px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+<h1>Is Your Fish Carbon Footprinted?</h1>
+<h2>Scan the stamp to find out how your fish was caught, processed, and its carbon impact.</h2>
+<img id="intro-image" src="<a href="https://www.flaticon.com/free-icons/fish" title="fish icons">Fish icons created by Freepik - Flaticon</a>" />
+
+<div id="reader"></div>
+<div id="result">📷 Waiting for scan...</div>
+<div id="steps"></div>
+<div class="verdict" id="verdict"></div>
+
+<script>
+  function simulateProcess(data) {
+    const stepsDiv = document.getElementById('steps');
+    stepsDiv.innerHTML = '';
+    const steps = [
+      '🐟 Fish Caught',
+      '🚿 Cleaned & Processed',
+      '📦 Packaged',
+      '🚛 Transported',
+      '🔍 Quality Checked'
+    ];
+    steps.forEach((step, i) => {
+      setTimeout(() => {
+        const div = document.createElement('div');
+        div.className = 'process-step';
+        div.textContent = step;
+        stepsDiv.appendChild(div);
+        if (i === steps.length - 1) showVerdict(data);
+      }, i * 600);
+    });
+  }
+
+  function showVerdict(data) {
+    const verdictDiv = document.getElementById('verdict');
+    if (data.includes("green") || data.includes("bio")) {
+      verdictDiv.innerHTML = '✅ This fish has a sustainable, low-carbon footprint.';
+      verdictDiv.style.color = 'green';
+    } else {
+      verdictDiv.innerHTML = '❌ This fish has a high carbon footprint. Choose better next time!';
+      verdictDiv.style.color = 'red';
+    }
+  }
+
+  const html5QrCode = new Html5Qrcode("reader");
+
+  function startScanner() {
+    Html5Qrcode.getCameras().then(cameras => {
+      if (cameras && cameras.length) {
+        const cameraId = cameras[0].id;
+        html5QrCode.start(
+          cameraId,
+          {
+            fps: 10,
+            qrbox: 250
+          },
+          decodedText => {
+            document.getElementById('result').innerText = "✅ Scanned Code: " + decodedText;
+            html5QrCode.stop();
+            simulateProcess(decodedText);
+          },
+          errorMessage => {
+            // silently fail
+          }
+        );
+      } else {
+        alert("No cameras found.");
+      }
+    }).catch(err => {
+      alert("Camera access error: " + err);
+    });
+  }
+
+  startScanner();
+</script>
+
+</body>
+</html>
